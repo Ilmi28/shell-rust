@@ -2,6 +2,7 @@
 
 #[derive(Default)]
 pub struct HistoryRegistry {
+    key: usize,
     history: Vec<HistoryRecord>
 }
 
@@ -23,6 +24,28 @@ impl HistoryRegistry {
 
     pub fn get_all(&self) -> Vec<HistoryRecord> {
         self.history.clone()
+    }
+
+    pub fn up(&mut self) -> Option<String> {
+        let n = self.history.len();
+        if n > 0 && self.key < n - 1 {
+            self.key += 1;
+        }
+        if let Some(cmd) = self.history.get(n - self.key) {
+            return Some(cmd.command.clone());
+        }
+        None
+    }
+
+    pub fn down(&mut self) -> Option<String> {
+        let n = self.history.len();
+        if self.key > 0 {
+            self.key -= 1;
+        }
+        if let Some(cmd) = self.history.get(n - self.key) {
+            return Some(cmd.command.clone());
+        }
+        None
     }
 
     fn get_next_num(&self) -> u32 {

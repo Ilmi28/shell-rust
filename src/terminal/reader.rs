@@ -1,29 +1,70 @@
 use std::{env, io::{self, Read, Write}};
 
-use crate::{CommandRegistry, completion::{CompletionRegistry, autocomplete}, consts, utils::parser};
+use crate::{CommandRegistry, completion::{CompletionRegistry, autocomplete}, consts, terminal::history_reg::HistoryRegistry, utils::parser};
 
 const NEW_LINE:     u8 = b'\n';
 const ENTER:        u8 = b'\r';
 const BACKSPACE:    u8 = 127;
 const TAB:          u8 = b'\t';
-const NUL:          u8 = b'\0';
+const ESC:          u8 = 0x1b;
+const UP_ARROW:     &[u8; 2] = b"[A";
+const DOWN_ARROW:   &[u8; 2] = b"[B";
 
 const CLEAR_LINE:   &str = "\x1b[2K\r";
 const BELL:         &str = "\x07";
 
 pub const PROMPT: &str = "$ ";
 
-pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry) -> io::Result<String> {
+#[derive(PartialEq, Eq, Clone, Copy)]
+enum Key {
+    None,
+    Tab,
+    Char,
+}
+
+pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_reg: &mut HistoryRegistry) -> io::Result<String> {
     print!("{PROMPT}");
     io::stdout().flush()?;
     let mut input = String::new();
-    let mut prev_key: u8 = NUL;
+    let mut prev_key: Key = Key::None;
+
+    let mut nav_history: Vec<String> = his_reg.get_all().into_iter().map(|x| x.command).collect();
+    nav_history.push(String::new());
+    let mut cursor = nav_history.len() - 1;
     loop {
         let mut chr = [0u8; 1];
         io::stdin().read_exact(&mut chr)?;
+        let mut curr_key = Key::Char;
         match chr[0] {
             NEW_LINE | ENTER => { break; }
+            ESC => {
+                let mut buf= [0u8; 2];
+                io::stdin().read_exact(&mut buf)?;
+                match &buf {
+                    UP_ARROW => {
+                        clear_line();
+                        nav_history[cursor] = input;
+                        cursor = cursor.saturating_sub(1);
+                        let nav_rec = &nav_history[cursor];
+                        input = nav_rec.to_string();
+                        print!("{PROMPT}{input}");
+                    },
+                    DOWN_ARROW => {
+                        clear_line();
+                        nav_history[cursor] = input;
+                        if cursor < nav_history.len() - 1 {
+                            cursor += 1;
+                        }
+                        let nav_rec = &nav_history[cursor];
+                        input = nav_rec.to_string();
+                        print!("{PROMPT}{input}");
+                    }
+                    _ => {}
+                }
+                io::stdout().flush()?;
+            }
             TAB => {
+                curr_key = Key::Tab;
                 let (command, args) = parser::parse_command(&input);
                 if cmpl_reg.is_completer(&command) {
                     unsafe {
@@ -42,10 +83,10 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry) -> i
                 autocomplete.dedup();
 
                 if args.is_empty() {
-                    command_autocomplete(&autocomplete, &mut input, &prev_key, &mut chr[0])?;
+                    command_autocomplete(&autocomplete, &mut input, &prev_key, &mut curr_key)?;
                 } else {
                     let prev_input = build_prev_input(&command, &args);
-                    arg_autocomplete(&autocomplete, &mut input, &trailing_space, &prev_key, &mut chr[0], &prev_input)?;
+                    arg_autocomplete(&autocomplete, &mut input, &trailing_space, &prev_key, &mut curr_key, &prev_input)?;
                 }
                 
                 io::stdout().flush()?;
@@ -62,7 +103,7 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry) -> i
                 io::stdout().flush()?
             }
         }
-        prev_key = chr[0];
+        prev_key = curr_key;
     }
     if !input.is_empty() {
         println!();
@@ -71,7 +112,7 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry) -> i
     Ok(input)
 }
 
-fn command_autocomplete(autocomplete: &[String], input: &mut String, prev_key: &u8, curr_key: &mut u8) -> io::Result<()> {
+fn command_autocomplete(autocomplete: &[String], input: &mut String, prev_key: &Key, curr_key: &mut Key) -> io::Result<()> {
     if autocomplete.is_empty() {
         print!("{}", BELL);
     } else if autocomplete.len() == 1 {
@@ -79,13 +120,13 @@ fn command_autocomplete(autocomplete: &[String], input: &mut String, prev_key: &
         let suggestion = autocomplete.first().unwrap();
         *input = format!("{suggestion} ");
         print!("{PROMPT}{suggestion} ");
-        *curr_key = NUL;
+        *curr_key = Key::None;
     } else {
-        if *prev_key == TAB {
+        if *prev_key == Key::Tab {
             let suggestions = autocomplete.join("  ");
             print!("\n{suggestions}");
             print!("\n{PROMPT}{input}");
-            *curr_key = NUL;
+            *curr_key = Key::None;
             io::stdout().flush()?;
         } else {
             print!("{}", BELL);
@@ -98,7 +139,7 @@ fn command_autocomplete(autocomplete: &[String], input: &mut String, prev_key: &
     Ok(())
 }
 
-fn arg_autocomplete(autocomplete: &[String], input: &mut String, trailing_space: &bool, prev_key: &u8, curr_key: &mut u8, prev_input: &str) -> io::Result<()> {
+fn arg_autocomplete(autocomplete: &[String], input: &mut String, trailing_space: &bool, prev_key: &Key, curr_key: &mut Key, prev_input: &str) -> io::Result<()> {
     if autocomplete.is_empty() {
         print!("{}", BELL);
     } else if autocomplete.len() == 1 {
@@ -111,11 +152,11 @@ fn arg_autocomplete(autocomplete: &[String], input: &mut String, trailing_space:
             print!(" ");
         }
     } else {
-        if *prev_key == TAB {
+        if *prev_key == Key::Tab {
             let suggestions = autocomplete.join("  ");
             print!("\n{suggestions}");
             print!("\n{PROMPT}{input}");
-            *curr_key = NUL;
+            *curr_key = Key::None;
             io::stdout().flush()?;
         } else {
             print!("{}", BELL);

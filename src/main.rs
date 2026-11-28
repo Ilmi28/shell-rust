@@ -9,7 +9,7 @@ fn main() -> io::Result<()> {
     let _terminal = termios::RawTerminal::enable_raw_mode();
     loop {
         job_helper::write_done_jobs(&mut job_registry)?;
-        let input = reader::read_input(&completion_registry, &command_registry)?;
+        let input = reader::read_input(&completion_registry, &command_registry, &mut history)?;
 
         if input.is_empty() {
             println!();
