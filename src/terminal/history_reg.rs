@@ -2,7 +2,6 @@
 
 #[derive(Default)]
 pub struct HistoryRegistry {
-    key: usize,
     history: Vec<HistoryRecord>
 }
 
