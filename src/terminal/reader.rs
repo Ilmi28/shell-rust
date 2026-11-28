@@ -30,7 +30,7 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
 
     let mut nav_history: Vec<String> = his_reg.get_all().into_iter().map(|x| x.command).collect();
     nav_history.push(String::new());
-    let mut cursor = nav_history.len() - 1;
+    let mut nav_cursor = nav_history.len() - 1;
     loop {
         let mut chr = [0u8; 1];
         io::stdin().read_exact(&mut chr)?;
@@ -43,19 +43,19 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
                 match &buf {
                     UP_ARROW => {
                         clear_line();
-                        nav_history[cursor] = input;
-                        cursor = cursor.saturating_sub(1);
-                        let nav_rec = &nav_history[cursor];
+                        nav_history[nav_cursor] = input;
+                        nav_cursor = nav_cursor.saturating_sub(1);
+                        let nav_rec = &nav_history[nav_cursor];
                         input = nav_rec.to_string();
                         print!("{PROMPT}{input}");
                     },
                     DOWN_ARROW => {
                         clear_line();
-                        nav_history[cursor] = input;
-                        if cursor < nav_history.len() - 1 {
-                            cursor += 1;
+                        nav_history[nav_cursor] = input;
+                        if nav_cursor < nav_history.len() - 1 {
+                            nav_cursor += 1;
                         }
-                        let nav_rec = &nav_history[cursor];
+                        let nav_rec = &nav_history[nav_cursor];
                         input = nav_rec.to_string();
                         print!("{PROMPT}{input}");
                     }
