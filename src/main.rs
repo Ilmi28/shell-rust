@@ -25,7 +25,7 @@ fn main() -> io::Result<()> {
             commands: &command_registry,
             completions: &mut completion_registry,
             jobs: &mut job_registry,
-            history: &history,
+            history: &mut history,
             out: &mut output_redirect
         };
 

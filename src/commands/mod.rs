@@ -19,7 +19,7 @@ pub struct ShellContext<'a> {
     pub completions: &'a mut CompletionRegistry,
     pub jobs: &'a mut JobRegistry,
     pub out: &'a mut OutputRedirect,
-    pub history: &'a HistoryRegistry
+    pub history: &'a mut HistoryRegistry
 }
 
 #[derive(Default)]
