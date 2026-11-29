@@ -68,8 +68,8 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
                 let (command, args) = parser::parse_command(&input);
                 if cmpl_reg.is_completer(&command) {
                     unsafe {
-                        env::set_var(consts::COMP_LINE, &input);
-                        env::set_var(consts::COMP_POINT, input.len().to_string());
+                        env::set_var(consts::ENV_COMP_LINE, &input);
+                        env::set_var(consts::ENV_COMP_POINT, input.len().to_string());
                     }
                 }
 

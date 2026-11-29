@@ -1,11 +1,12 @@
 use std::io::{self};
-use codecrafters_shell::{CommandRegistry, commands::ShellContext, completion::CompletionRegistry, jobs::{JobRegistry, job_helper}, terminal::{history_reg::HistoryRegistry, pipeline, reader, termios}, utils::{file, parser, writer::{self}}};
+use codecrafters_shell::{CommandRegistry, commands::ShellContext, completion::CompletionRegistry, jobs::{JobRegistry, job_helper}, terminal::{history_helper, history_reg::HistoryRegistry, pipeline, reader, termios}, utils::{file, parser, writer::{self}}};
 
 fn main() -> io::Result<()> {
     let command_registry = CommandRegistry::new();
     let mut completion_registry = CompletionRegistry::default();
     let mut job_registry = JobRegistry::default();
     let mut history = HistoryRegistry::default();
+    history_helper::load_history_env(&mut history);
     let _terminal = termios::RawTerminal::enable_raw_mode();
     loop {
         job_helper::write_done_jobs(&mut job_registry)?;
