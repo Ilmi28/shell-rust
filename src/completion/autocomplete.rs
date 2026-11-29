@@ -2,7 +2,6 @@ use std::io::{self};
 
 use crate::{CommandRegistry, completion::CompletionRegistry, utils::file};
 
-
 pub fn extract_common_prefix(arr: &[String]) -> io::Result<String> {
     if arr.is_empty() {
         return Ok(String::new());
@@ -24,13 +23,17 @@ pub fn extract_common_prefix(arr: &[String]) -> io::Result<String> {
     Ok(prefix)
 }
 
-pub fn get_command_autocomplete(command: &str, cmd_reg: &CommandRegistry) -> io::Result<Vec<String>> {
+pub fn get_command_autocomplete(
+    command: &str,
+    cmd_reg: &CommandRegistry,
+) -> io::Result<Vec<String>> {
     let mut result: Vec<String> = Vec::new();
     let commands = cmd_reg.get_commands();
     let mut commands_autocomplete: Vec<String> = commands
-                                            .iter()
-                                            .filter(|x| x.starts_with(command))
-                                            .map(|x| x.to_string()).collect();
+        .iter()
+        .filter(|x| x.starts_with(command))
+        .map(|x| x.to_string())
+        .collect();
 
     let mut external_autocomplete = file::get_external_commands_autocomplete(command)?;
     result.append(&mut external_autocomplete);
@@ -38,7 +41,12 @@ pub fn get_command_autocomplete(command: &str, cmd_reg: &CommandRegistry) -> io:
     Ok(result)
 }
 
-pub fn get_arg_autocomplete(command: &str, args: &[String], space: &mut bool, cmpl_reg: &CompletionRegistry) -> io::Result<Vec<String>> {
+pub fn get_arg_autocomplete(
+    command: &str,
+    args: &[String],
+    space: &mut bool,
+    cmpl_reg: &CompletionRegistry,
+) -> io::Result<Vec<String>> {
     let completion_path = cmpl_reg.get_path(command);
     let last_arg = args.last().unwrap();
     let mut result: Vec<String> = Vec::new();
@@ -46,7 +54,7 @@ pub fn get_arg_autocomplete(command: &str, args: &[String], space: &mut bool, cm
         let mut argv: [&str; 3] = [""; 3];
         argv[0] = command;
         argv[1] = last_arg;
-        
+
         if args.len() > 1 {
             argv[2] = &args[args.len() - 2];
         } else {

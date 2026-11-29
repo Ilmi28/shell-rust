@@ -4,12 +4,13 @@ pub mod autocomplete;
 
 #[derive(Default)]
 pub struct CompletionRegistry {
-    completions: HashMap<String, String>
+    completions: HashMap<String, String>,
 }
 
 impl CompletionRegistry {
     pub fn register(&mut self, command: &str, path: &str) {
-        self.completions.insert(command.to_string(), path.to_string());
+        self.completions
+            .insert(command.to_string(), path.to_string());
     }
 
     pub fn get_path(&self, command: &str) -> Option<String> {

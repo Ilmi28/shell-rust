@@ -1,7 +1,10 @@
-
 use std::{env, io, path::Path};
 
-use crate::{commands::{OutputRedirect, ShellContext}, consts, utils::writer};
+use crate::{
+    commands::{OutputRedirect, ShellContext},
+    consts,
+    utils::writer,
+};
 
 use super::Command;
 
@@ -18,8 +21,7 @@ impl Command for CdCommand {
             let home_dir = env::var(consts::ENV_HOME).unwrap();
             handle_set_dir(&home_dir, input_path, ctx.out)?;
             return Ok(());
-        }
-        else if input_path.starts_with("/") {
+        } else if input_path.starts_with("/") {
             handle_set_dir(input_path, input_path, ctx.out)?;
             return Ok(());
         }
@@ -33,22 +35,19 @@ impl Command for CdCommand {
                 ".." => {
                     output_path_parts.pop();
                 }
-                _ => output_path_parts.push(part)
+                _ => output_path_parts.push(part),
             }
         }
         let output_path = output_path_parts.join("/");
         handle_set_dir(&output_path, input_path, ctx.out)?;
         Ok(())
     }
-
 }
 
 fn handle_set_dir(dir: &str, input: &str, out: &OutputRedirect) -> io::Result<()> {
     if Path::new(&dir).is_dir() {
         env::set_current_dir(dir).unwrap();
-    } 
-    else 
-    {
+    } else {
         writer::write_stderr(&format!("cd: {input}: No such file or directory\n"), out)?;
     }
     Ok(())

@@ -6,7 +6,7 @@ pub mod job_helper;
 pub enum JobStatus {
     Running = 1,
     Done = 2,
-    Failed = 3
+    Failed = 3,
 }
 
 impl Display for JobStatus {
@@ -14,7 +14,7 @@ impl Display for JobStatus {
         match self {
             JobStatus::Running => f.pad("Running"),
             JobStatus::Done => f.pad("Done"),
-            JobStatus::Failed => f.pad("Failed")
+            JobStatus::Failed => f.pad("Failed"),
         }
     }
 }
@@ -23,12 +23,12 @@ pub struct Job {
     pub number: u32,
     pub cmd: String,
     pub child: Child,
-    pub status: JobStatus
+    pub status: JobStatus,
 }
 
 #[derive(Default)]
 pub struct JobRegistry {
-    jobs: Vec<Job>
+    jobs: Vec<Job>,
 }
 
 impl JobRegistry {
@@ -50,8 +50,8 @@ impl JobRegistry {
                     } else {
                         job.status = JobStatus::Failed
                     }
-                },
-                Err(_) => job.status = JobStatus::Failed
+                }
+                Err(_) => job.status = JobStatus::Failed,
             }
         }
     }

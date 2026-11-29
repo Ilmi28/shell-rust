@@ -1,7 +1,15 @@
-use std::{io::{self, Read, Write}, process::{Child, ChildStdout, Command as ProcessCommand, Stdio}};
+use std::{
+    io::{self, Read, Write},
+    process::{Child, ChildStdout, Command as ProcessCommand, Stdio},
+};
 
-use crate::{commands::{Command, ShellContext}, utils::{file, writer::{self}}};
-
+use crate::{
+    commands::{Command, ShellContext},
+    utils::{
+        file,
+        writer::{self},
+    },
+};
 
 #[derive(Default)]
 pub struct PipelineCommand {
@@ -12,7 +20,7 @@ pub struct PipelineCommand {
 #[derive(Default)]
 struct PrevOut {
     pub child: Option<ChildStdout>,
-    pub builtin: Option<String>
+    pub builtin: Option<String>,
 }
 
 pub fn run_pipeline(commands: Vec<PipelineCommand>, ctx: &mut ShellContext) -> io::Result<()> {
@@ -25,7 +33,10 @@ pub fn run_pipeline(commands: Vec<PipelineCommand>, ctx: &mut ShellContext) -> i
         } else if file::get_command_path(&command.command).is_some() {
             handle_external_cmd(command, is_last, &mut children, &mut prev_out)?;
         } else {
-            writer::write_stderr(&format!("invalid command in pipeline: {}\n", command.command), ctx.out)?;
+            writer::write_stderr(
+                &format!("invalid command in pipeline: {}\n", command.command),
+                ctx.out,
+            )?;
             return Ok(());
         }
     }
@@ -36,12 +47,14 @@ pub fn run_pipeline(commands: Vec<PipelineCommand>, ctx: &mut ShellContext) -> i
     Ok(())
 }
 
-fn handle_builtin_cmd(command: &PipelineCommand, cmd_obj: &dyn Command, is_last: bool, prev_out: &mut PrevOut, ctx: &mut ShellContext) -> io::Result<()> {
-    ctx.out.pipeout = if is_last {
-        None
-    } else {
-        Some(String::new())
-    };
+fn handle_builtin_cmd(
+    command: &PipelineCommand,
+    cmd_obj: &dyn Command,
+    is_last: bool,
+    prev_out: &mut PrevOut,
+    ctx: &mut ShellContext,
+) -> io::Result<()> {
+    ctx.out.pipeout = if is_last { None } else { Some(String::new()) };
 
     if let Some(out) = prev_out.builtin.take() {
         ctx.out.pipein = Some(out.to_string());
@@ -58,7 +71,12 @@ fn handle_builtin_cmd(command: &PipelineCommand, cmd_obj: &dyn Command, is_last:
     Ok(())
 }
 
-fn handle_external_cmd(command: &PipelineCommand, is_last: bool, children: &mut Vec<Child>, prev_out: &mut PrevOut) -> io::Result<()> {
+fn handle_external_cmd(
+    command: &PipelineCommand,
+    is_last: bool,
+    children: &mut Vec<Child>,
+    prev_out: &mut PrevOut,
+) -> io::Result<()> {
     let mut cmd = ProcessCommand::new(command.command.clone());
     cmd.args(command.args.clone());
     if let Some(out) = prev_out.child.take() {
@@ -76,7 +94,7 @@ fn handle_external_cmd(command: &PipelineCommand, is_last: bool, children: &mut 
         cmd.stdout(Stdio::piped());
     }
     let mut child = cmd.spawn()?;
-    
+
     if !is_last {
         prev_out.child = child.stdout.take();
     }
@@ -89,7 +107,10 @@ pub fn extract_commands(command: &str, args: &[String]) -> Vec<PipelineCommand> 
     let mut result: Vec<PipelineCommand> = Vec::new();
     for (i, args) in args.split(|arg| arg == "|").enumerate() {
         let mut cmd = if i == 0 {
-            PipelineCommand { command: command.to_string().clone(), args: Vec::new() }
+            PipelineCommand {
+                command: command.to_string().clone(),
+                args: Vec::new(),
+            }
         } else {
             PipelineCommand::default()
         };

@@ -1,10 +1,13 @@
-use std::{ffi::{c_int, c_uint}, io};
+use std::{
+    ffi::{c_int, c_uint},
+    io,
+};
 
 const NCCS: usize = 32;
 
-const ICANON:  c_uint = 0x00002;
-const ECHO:    c_uint = 0x00008;
-const TCSANOW: c_int  = 0x00000;
+const ICANON: c_uint = 0x00002;
+const ECHO: c_uint = 0x00008;
+const TCSANOW: c_int = 0x00000;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13,7 +16,7 @@ struct Termios {
     pub c_oflag: c_uint,
     pub c_cflag: c_uint,
     pub c_lflag: c_uint,
-    pub c_cc: [c_uint; NCCS]
+    pub c_cc: [c_uint; NCCS],
 }
 
 unsafe extern "C" {
@@ -22,7 +25,7 @@ unsafe extern "C" {
 }
 
 pub struct RawTerminal {
-    original: Termios
+    original: Termios,
 }
 
 impl RawTerminal {
@@ -32,10 +35,10 @@ impl RawTerminal {
             tcgetattr(0, &mut original);
             let mut raw = original;
             raw.c_lflag &= !(ICANON | ECHO);
-            tcsetattr(0, TCSANOW, &raw); 
+            tcsetattr(0, TCSANOW, &raw);
             Ok(Self { original })
         }
-    }   
+    }
 }
 
 impl Drop for RawTerminal {

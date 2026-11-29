@@ -1,7 +1,6 @@
 use std::io;
 
-use crate::utils::{file, writer::OutputRedirect, parser};
-
+use crate::utils::{file, parser, writer::OutputRedirect};
 
 const DOUBLE_QUOTE_ESCAPE_CHARS: [u8; 2] = *b"\"\\";
 
@@ -14,7 +13,8 @@ pub fn parse_command(input: &str) -> (String, Vec<String>) {
     let input = input.as_bytes();
     for i in 0..input.len() {
         let chr = input[i];
-        let is_backslash = i != 0 && input[i-1] == b'\\' && !single_quote && !escape_indexes.contains(&(i-1));
+        let is_backslash =
+            i != 0 && input[i - 1] == b'\\' && !single_quote && !escape_indexes.contains(&(i - 1));
         if is_backslash {
             if !double_quote || DOUBLE_QUOTE_ESCAPE_CHARS.contains(&chr) {
                 escape_indexes.push(i);
@@ -23,13 +23,15 @@ pub fn parse_command(input: &str) -> (String, Vec<String>) {
             continue;
         }
 
-        if chr == b'\\' && !single_quote { continue }
+        if chr == b'\\' && !single_quote {
+            continue;
+        }
 
         if chr == b'"' && !single_quote {
             double_quote = !double_quote;
             continue;
         }
-        
+
         if chr == b'\'' && !double_quote {
             single_quote = !single_quote;
             continue;
@@ -57,7 +59,7 @@ fn extract_stdout(args: &mut Vec<String>) -> Option<String> {
         return None;
     }
 
-    for i in 0..args.len()-1 {
+    for i in 0..args.len() - 1 {
         if args[i] == ">" || args[i] == "1>" {
             args.remove(i);
             let target = args.remove(i);
@@ -72,7 +74,7 @@ fn extract_stderr(args: &mut Vec<String>) -> Option<String> {
         return None;
     }
 
-    for i in 0..args.len()-1 {
+    for i in 0..args.len() - 1 {
         if args[i] == "2>" {
             args.remove(i);
             let target = args.remove(i);
@@ -87,7 +89,7 @@ fn extract_stdout_append(args: &mut Vec<String>) -> Option<String> {
         return None;
     }
 
-    for i in 0..args.len()-1 {
+    for i in 0..args.len() - 1 {
         if args[i] == ">>" || args[i] == "1>>" {
             args.remove(i);
             let target = args.remove(i);
@@ -102,7 +104,7 @@ fn extract_stderr_append(args: &mut Vec<String>) -> Option<String> {
         return None;
     }
 
-    for i in 0..args.len()-1 {
+    for i in 0..args.len() - 1 {
         if args[i] == "2>>" {
             args.remove(i);
             let target = args.remove(i);
@@ -113,7 +115,10 @@ fn extract_stderr_append(args: &mut Vec<String>) -> Option<String> {
 }
 
 pub fn extract_background(args: &mut Vec<String>) -> bool {
-    if !args.is_empty() && let Some(background) = args.last() && background == "&" {
+    if !args.is_empty()
+        && let Some(background) = args.last()
+        && background == "&"
+    {
         args.pop();
         return true;
     }
@@ -125,14 +130,14 @@ pub fn parse_output_redirect(args: &mut Vec<String>) -> io::Result<OutputRedirec
         stdout: None,
         stderr: None,
         pipein: None,
-        pipeout: None
+        pipeout: None,
     };
 
     let stdout = parser::extract_stdout(args);
     if let Some(path) = &stdout {
         file::create_file_if_not_exists(path)?;
         output_redirect.stdout = Some((path.to_string(), true))
-    } 
+    }
     let stderr = parser::extract_stderr(args);
     if let Some(path) = &stderr {
         file::create_file_if_not_exists(path)?;

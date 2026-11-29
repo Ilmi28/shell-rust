@@ -1,7 +1,7 @@
 use std::io;
 
-use crate::{commands::ShellContext, utils::writer};
 use super::Command;
+use crate::{commands::ShellContext, utils::writer};
 
 pub struct EchoCommand;
 

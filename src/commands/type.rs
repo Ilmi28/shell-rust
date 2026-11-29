@@ -1,6 +1,12 @@
 use std::io;
 
-use crate::{commands::ShellContext, utils::{file, writer::{self}}};
+use crate::{
+    commands::ShellContext,
+    utils::{
+        file,
+        writer::{self},
+    },
+};
 
 use super::Command;
 

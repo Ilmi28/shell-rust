@@ -1,14 +1,14 @@
-
+pub mod history_helper;
 
 #[derive(Default)]
 pub struct HistoryRegistry {
-    history: Vec<HistoryRecord>
+    history: Vec<HistoryRecord>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct HistoryRecord {
     pub command: String,
-    pub number: u32
+    pub number: u32,
 }
 
 impl HistoryRegistry {
@@ -16,7 +16,7 @@ impl HistoryRegistry {
         let next = self.get_next_num();
         let record = HistoryRecord {
             command: record.to_string(),
-            number: next
+            number: next,
         };
         self.history.push(record)
     }
@@ -31,5 +31,11 @@ impl HistoryRegistry {
         } else {
             1
         }
+    }
+}
+
+impl Drop for HistoryRegistry {
+    fn drop(&mut self) {
+        let _ = history_helper::save_history_env(self);
     }
 }

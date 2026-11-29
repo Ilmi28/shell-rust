@@ -1,17 +1,26 @@
-use std::{env, io::{self, Read, Write}};
+use std::{
+    env,
+    io::{self, Read, Write},
+};
 
-use crate::{CommandRegistry, completion::{CompletionRegistry, autocomplete}, consts, terminal::history_reg::HistoryRegistry, utils::parser};
+use crate::{
+    CommandRegistry,
+    completion::{CompletionRegistry, autocomplete},
+    consts,
+    history::HistoryRegistry,
+    utils::parser,
+};
 
-const NEW_LINE:     u8 = b'\n';
-const ENTER:        u8 = b'\r';
-const BACKSPACE:    u8 = 127;
-const TAB:          u8 = b'\t';
-const ESC:          u8 = 0x1b;
-const UP_ARROW:     &[u8; 2] = b"[A";
-const DOWN_ARROW:   &[u8; 2] = b"[B";
+const NEW_LINE: u8 = b'\n';
+const ENTER: u8 = b'\r';
+const BACKSPACE: u8 = 127;
+const TAB: u8 = b'\t';
+const ESC: u8 = 0x1b;
+const UP_ARROW: &[u8; 2] = b"[A";
+const DOWN_ARROW: &[u8; 2] = b"[B";
 
-const CLEAR_LINE:   &str = "\x1b[2K\r";
-const BELL:         &str = "\x07";
+const CLEAR_LINE: &str = "\x1b[2K\r";
+const BELL: &str = "\x07";
 
 pub const PROMPT: &str = "$ ";
 
@@ -22,7 +31,11 @@ enum Key {
     Char,
 }
 
-pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_reg: &mut HistoryRegistry) -> io::Result<String> {
+pub fn read_input(
+    cmpl_reg: &CompletionRegistry,
+    cmd_reg: &CommandRegistry,
+    his_reg: &mut HistoryRegistry,
+) -> io::Result<String> {
     print!("{PROMPT}");
     io::stdout().flush()?;
     let mut input = String::new();
@@ -36,9 +49,11 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
         io::stdin().read_exact(&mut chr)?;
         let mut curr_key = Key::Char;
         match chr[0] {
-            NEW_LINE | ENTER => { break; }
+            NEW_LINE | ENTER => {
+                break;
+            }
             ESC => {
-                let mut buf= [0u8; 2];
+                let mut buf = [0u8; 2];
                 io::stdin().read_exact(&mut buf)?;
                 match &buf {
                     UP_ARROW => {
@@ -48,7 +63,7 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
                         let nav_rec = &nav_history[nav_cursor];
                         input = nav_rec.to_string();
                         print!("{PROMPT}{input}");
-                    },
+                    }
                     DOWN_ARROW => {
                         clear_line();
                         nav_history[nav_cursor] = input;
@@ -77,7 +92,12 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
                 let mut autocomplete = if args.is_empty() {
                     autocomplete::get_command_autocomplete(&command, cmd_reg)?
                 } else {
-                    autocomplete::get_arg_autocomplete(&command, &args, &mut trailing_space, cmpl_reg)?
+                    autocomplete::get_arg_autocomplete(
+                        &command,
+                        &args,
+                        &mut trailing_space,
+                        cmpl_reg,
+                    )?
                 };
                 autocomplete.sort();
                 autocomplete.dedup();
@@ -86,9 +106,16 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
                     command_autocomplete(&autocomplete, &mut input, &prev_key, &mut curr_key)?;
                 } else {
                     let prev_input = build_prev_input(&command, &args);
-                    arg_autocomplete(&autocomplete, &mut input, &trailing_space, &prev_key, &mut curr_key, &prev_input)?;
+                    arg_autocomplete(
+                        &autocomplete,
+                        &mut input,
+                        &trailing_space,
+                        &prev_key,
+                        &mut curr_key,
+                        &prev_input,
+                    )?;
                 }
-                
+
                 io::stdout().flush()?;
             }
             BACKSPACE => {
@@ -112,7 +139,12 @@ pub fn read_input(cmpl_reg: &CompletionRegistry, cmd_reg: &CommandRegistry, his_
     Ok(input)
 }
 
-fn command_autocomplete(autocomplete: &[String], input: &mut String, prev_key: &Key, curr_key: &mut Key) -> io::Result<()> {
+fn command_autocomplete(
+    autocomplete: &[String],
+    input: &mut String,
+    prev_key: &Key,
+    curr_key: &mut Key,
+) -> io::Result<()> {
     if autocomplete.is_empty() {
         print!("{}", BELL);
     } else if autocomplete.len() == 1 {
@@ -139,7 +171,14 @@ fn command_autocomplete(autocomplete: &[String], input: &mut String, prev_key: &
     Ok(())
 }
 
-fn arg_autocomplete(autocomplete: &[String], input: &mut String, trailing_space: &bool, prev_key: &Key, curr_key: &mut Key, prev_input: &str) -> io::Result<()> {
+fn arg_autocomplete(
+    autocomplete: &[String],
+    input: &mut String,
+    trailing_space: &bool,
+    prev_key: &Key,
+    curr_key: &mut Key,
+    prev_input: &str,
+) -> io::Result<()> {
     if autocomplete.is_empty() {
         print!("{}", BELL);
     } else if autocomplete.len() == 1 {
@@ -169,7 +208,6 @@ fn arg_autocomplete(autocomplete: &[String], input: &mut String, trailing_space:
     Ok(())
 }
 
-
 fn build_prev_input(command: &str, args: &[String]) -> String {
     if args.is_empty() {
         return String::new();
@@ -177,11 +215,12 @@ fn build_prev_input(command: &str, args: &[String]) -> String {
     let prev_args = &args[..args.len() - 1];
     if prev_args.is_empty() {
         command.to_string()
-    }
-    else {
+    } else {
         let prev_args = prev_args.join(" ");
         format!("{command} {prev_args}")
     }
 }
 
-fn clear_line() { print!("{}", CLEAR_LINE); }
+fn clear_line() {
+    print!("{}", CLEAR_LINE);
+}

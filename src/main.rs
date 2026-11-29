@@ -1,12 +1,23 @@
+use codecrafters_shell::{
+    CommandRegistry,
+    commands::ShellContext,
+    completion::CompletionRegistry,
+    history::{HistoryRegistry, history_helper},
+    jobs::{JobRegistry, job_helper},
+    terminal::{pipeline, reader, termios},
+    utils::{
+        file, parser,
+        writer::{self},
+    },
+};
 use std::io::{self};
-use codecrafters_shell::{CommandRegistry, commands::ShellContext, completion::CompletionRegistry, jobs::{JobRegistry, job_helper}, terminal::{history_helper, history_reg::HistoryRegistry, pipeline, reader, termios}, utils::{file, parser, writer::{self}}};
 
 fn main() -> io::Result<()> {
     let command_registry = CommandRegistry::new();
     let mut completion_registry = CompletionRegistry::default();
     let mut job_registry = JobRegistry::default();
     let mut history = HistoryRegistry::default();
-    history_helper::load_history_env(&mut history);
+    history_helper::load_history_env(&mut history)?;
     let _terminal = termios::RawTerminal::enable_raw_mode();
     loop {
         job_helper::write_done_jobs(&mut job_registry)?;
@@ -27,7 +38,8 @@ fn main() -> io::Result<()> {
             completions: &mut completion_registry,
             jobs: &mut job_registry,
             history: &mut history,
-            out: &mut output_redirect
+            out: &mut output_redirect,
+            exit: false,
         };
 
         if args.iter().any(|arg| arg == "|") {
@@ -38,13 +50,21 @@ fn main() -> io::Result<()> {
         let background = parser::extract_background(&mut args);
 
         let result = command_registry.run(&command, &args, &mut ctx)?;
+        if ctx.exit {
+            break;
+        }
         if result {
             continue;
         }
 
         if file::get_command_path(&command).is_some() {
             if background {
-                file::execute_command_background(&command, &args, &mut output_redirect, &mut job_registry)?;
+                file::execute_command_background(
+                    &command,
+                    &args,
+                    &mut output_redirect,
+                    &mut job_registry,
+                )?;
             } else {
                 file::execute_command(&command, &args, &mut output_redirect)?;
             }
@@ -53,4 +73,5 @@ fn main() -> io::Result<()> {
 
         writer::write_stderr(&format!("{command}: command not found\n"), &output_redirect)?;
     }
+    Ok(())
 }

@@ -1,18 +1,18 @@
 use std::fs::File;
-use std::{env, path::Path};
-use std::process::Command;
-use std::{fs, io};
 use std::os::unix::fs::PermissionsExt;
+use std::process::Command;
+use std::{env, path::Path};
+use std::{fs, io};
 
+use crate::consts;
 use crate::jobs::{Job, JobRegistry, JobStatus};
 use crate::utils::writer::OutputRedirect;
-use crate::consts;
-use crate::utils::{writer, file};
+use crate::utils::{file, writer};
 
 pub fn is_executable(path: &str) -> bool {
     let metadata = match fs::metadata(path) {
         Ok(data) => data,
-        Err(_) => return false
+        Err(_) => return false,
     };
     let permissions = metadata.permissions();
     let mode = permissions.mode();
@@ -42,7 +42,7 @@ pub fn get_external_commands_autocomplete(input: &str) -> io::Result<Vec<String>
         for command_path_result in command_paths {
             let command_path = match command_path_result {
                 Ok(entry) => entry,
-                Err(_) => continue
+                Err(_) => continue,
             };
             let path = command_path.path();
             let path_str = path.to_str().unwrap();
@@ -55,7 +55,12 @@ pub fn get_external_commands_autocomplete(input: &str) -> io::Result<Vec<String>
     Ok(commands)
 }
 
-pub fn execute_command_background(command: &str, args: &Vec<String>, output_redirect: &mut OutputRedirect, job_reg: &mut JobRegistry) -> io::Result<()> {
+pub fn execute_command_background(
+    command: &str,
+    args: &Vec<String>,
+    output_redirect: &mut OutputRedirect,
+    job_reg: &mut JobRegistry,
+) -> io::Result<()> {
     let mut ext_command = Command::new(command);
     let ext_command = ext_command.args(args);
 
@@ -75,7 +80,11 @@ pub fn execute_command_background(command: &str, args: &Vec<String>, output_redi
     Ok(())
 }
 
-pub fn execute_command(command: &str, args: &Vec<String>, output_redirect: &mut OutputRedirect) -> io::Result<()> {
+pub fn execute_command(
+    command: &str,
+    args: &Vec<String>,
+    output_redirect: &mut OutputRedirect,
+) -> io::Result<()> {
     let mut ext_command = Command::new(command);
     let ext_command = ext_command.args(args);
 
@@ -91,7 +100,10 @@ pub fn execute_command(command: &str, args: &Vec<String>, output_redirect: &mut 
             }
         }
         Err(_) => {
-            writer::write_stderr(&format!("{}: command not found\n", command), output_redirect)?;
+            writer::write_stderr(
+                &format!("{}: command not found\n", command),
+                output_redirect,
+            )?;
         }
     }
     Ok(())
@@ -101,12 +113,8 @@ pub fn execute_completer_script(path: &str, argv: &[&str; 3]) -> String {
     let mut cmd = Command::new(path);
     let result = cmd.args(argv).output();
     match result {
-        Ok(output) => {
-            String::from_utf8_lossy(&output.stdout).to_string()
-        }
-        Err(_) => {
-            String::new()
-        }
+        Ok(output) => String::from_utf8_lossy(&output.stdout).to_string(),
+        Err(_) => String::new(),
     }
 }
 
@@ -114,7 +122,7 @@ pub fn create_file_if_not_exists(path: &str) -> io::Result<File> {
     let path = Path::new(path);
     if Path::exists(path) {
         let file = File::open(path)?;
-        return Ok(file)
+        return Ok(file);
     }
     fs::create_dir_all(path.parent().unwrap())?;
     let file = File::create(path)?;
@@ -123,7 +131,7 @@ pub fn create_file_if_not_exists(path: &str) -> io::Result<File> {
 
 pub fn get_files_autocomplete(arg: &str, space: &mut bool) -> io::Result<Vec<String>> {
     let path = Path::new(arg);
-    
+
     let parent_dir = if let Some(stripped) = arg.strip_suffix("/") {
         stripped
     } else if arg.is_empty() {
@@ -144,7 +152,7 @@ pub fn get_files_autocomplete(arg: &str, space: &mut bool) -> io::Result<Vec<Str
             for command_path_result in command_paths {
                 let command_path = match command_path_result {
                     Ok(entry) => entry,
-                    Err(_) => continue
+                    Err(_) => continue,
                 };
                 let path = command_path.path();
                 let item_name = path.file_name().unwrap().to_str().unwrap();
@@ -166,7 +174,7 @@ pub fn get_files_autocomplete(arg: &str, space: &mut bool) -> io::Result<Vec<Str
                 *space = false;
             }
             Ok(entries)
-        },
-        Err(_) => Ok(Vec::new())
+        }
+        Err(_) => Ok(Vec::new()),
     }
 }

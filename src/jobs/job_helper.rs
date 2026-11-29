@@ -1,6 +1,9 @@
 use std::io;
 
-use crate::{jobs::{Job, JobRegistry, JobStatus, job_helper}, utils::writer::{self, OutputRedirect}};
+use crate::{
+    jobs::{Job, JobRegistry, JobStatus, job_helper},
+    utils::writer::{self, OutputRedirect},
+};
 
 pub fn write_job_table(jobs: &[&Job], out: &mut OutputRedirect) -> io::Result<()> {
     let n = jobs.len();
@@ -17,7 +20,13 @@ pub fn write_job_table(jobs: &[&Job], out: &mut OutputRedirect) -> io::Result<()
         } else {
             ""
         };
-        writer::write_stdout(&format!("[{}]{special_chr}  {:<24}{} {background_chr}\n", job.number, job.status, job.cmd), out)?;
+        writer::write_stdout(
+            &format!(
+                "[{}]{special_chr}  {:<24}{} {background_chr}\n",
+                job.number, job.status, job.cmd
+            ),
+            out,
+        )?;
     }
     Ok(())
 }
