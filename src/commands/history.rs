@@ -1,6 +1,7 @@
-use std::fs;
+use std::{fs::{self, File}, io::Read};
+use std::io::Write;
 
-use crate::{commands::Command, utils::writer};
+use crate::{commands::Command, terminal::history_reg::HistoryRecord, utils::writer};
 
 pub struct HistoryCommand;
 
@@ -27,6 +28,23 @@ impl Command for HistoryCommand {
                     writer::write_stderr("usage: history -w [path]\n", ctx.out)?;
                 }
             },
+            Some("-a") => {
+                if let Some(path) = args.get(1) && let Ok(mut file) = File::options().read(true).append(true).create(true).open(path) {
+                    let mut content = String::new();
+                    file.read_to_string(&mut content).unwrap();
+                    let history = ctx.history.get_all();
+                    let lines: Vec<&str> = content.lines().collect();
+                    let file_cursor = find_file_cursor(&history, &lines);
+                    for (i, rec) in history.iter().enumerate() {
+                        let matches_existing = lines.get(file_cursor+i) == Some(&rec.command.as_str());
+                        if !matches_existing {
+                            writeln!(&mut file, "{}", rec.command)?;
+                        }
+                    }
+                } else {
+                    writer::write_stderr("usage: history -a [path]\n", ctx.out)?;
+                }
+            }
             Some(s) => {
                 let mut history = ctx.history.get_all();
                 if let Ok(num) = s.parse::<usize>() {
@@ -50,4 +68,17 @@ impl Command for HistoryCommand {
         }
         Ok(())
     }
+}
+
+fn find_file_cursor(history: &[HistoryRecord], lines: &[&str]) -> usize {
+    if lines.is_empty() || history.is_empty() {
+        return lines.len();
+    }
+    let first_rec = history.first().unwrap();
+    for (index, line) in lines.iter().enumerate() {
+        if line.to_string() == first_rec.command {
+            return index;
+        }
+    }
+    return lines.len() - 1
 }
