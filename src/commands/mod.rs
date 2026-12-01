@@ -6,6 +6,7 @@ use crate::{
 };
 mod cd;
 mod complete;
+mod declare;
 mod echo;
 mod exit;
 mod history;
@@ -43,6 +44,7 @@ impl CommandRegistry {
         commands.insert("complete", Box::new(complete::CompleteCommand));
         commands.insert("jobs", Box::new(jobs::JobsCommand));
         commands.insert("history", Box::new(history::HistoryCommand));
+        commands.insert("declare", Box::new(declare::DeclareCommand));
 
         Self { commands }
     }

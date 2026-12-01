@@ -1,0 +1,50 @@
+cargo run
+codecrafters test
+git add .
+git commit -m "feat: added history -w tag to write history to file"
+git push
+codecrafters test
+cargo run
+codecrafters test
+cargo run
+codecrafters test
+cargo run
+codecrafters test
+git add .
+git commit -m "feat: added -a history file append"
+git push
+codecrafters test
+export HISTFILE=his.txt
+cargo run
+printenv HISTFILE
+codecrafters test
+git add .
+git commit -m "feat: added history file read on startup"
+git push
+cargo fmt
+cargo run
+printenv HISTFILE
+codecrafters test
+cargo run
+ccavasdfsdfrestart
+adsfrestart
+restart
+sdf
+reset
+cargo run
+sdfsdfsdfsdf
+sdf
+echo hello
+sdf
+reset
+cargo run
+sdfsdfsdf
+sdfsdfsdfreset
+reset
+cargo run
+codecrafters test
+codecraafters test
+codecrafters test
+git add .
+git commit -m "feat: added save history after exit and formatting imports"
+git push
