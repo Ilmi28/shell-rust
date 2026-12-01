@@ -1,5 +1,6 @@
 use crate::commands::Command;
 use crate::utils::writer;
+use crate::variables::helper;
 
 pub struct DeclareCommand;
 
@@ -22,8 +23,15 @@ impl Command for DeclareCommand {
                 let parsed: Vec<&str> = arg.split("=").collect();
                 if parsed.len() >= 2 {
                     let key = parsed.first().unwrap();
-                    let value = parsed[1..].join("");
-                    ctx.variables.add(key.to_string(), value);
+                    if helper::validate_key(key) {
+                        let value = parsed[1..].join("=");
+                        ctx.variables.add(key.to_string(), value);
+                    } else {
+                        writer::write_stderr(
+                            &format!("declare: `{arg}': not a valid identifier\n"),
+                            ctx.out,
+                        )?;
+                    }
                 } else {
                     writer::write_stderr("usage: declare [variable]=[value]\n", ctx.out)?;
                 }

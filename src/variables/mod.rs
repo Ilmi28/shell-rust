@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+pub mod helper;
+
 #[derive(Default)]
 pub struct VariableRegistry {
     variables: HashMap<String, String>,
