@@ -1,5 +1,6 @@
 use std::{collections::HashMap, io};
 
+use crate::variables::VariableRegistry;
 use crate::{
     completion::CompletionRegistry, history::HistoryRegistry, jobs::JobRegistry,
     utils::writer::OutputRedirect,
@@ -24,6 +25,7 @@ pub struct ShellContext<'a> {
     pub jobs: &'a mut JobRegistry,
     pub out: &'a mut OutputRedirect,
     pub history: &'a mut HistoryRegistry,
+    pub variables: &'a mut VariableRegistry,
     pub exit: bool,
 }
 

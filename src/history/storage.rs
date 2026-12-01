@@ -6,7 +6,7 @@ use std::{
 
 use crate::{
     consts::ENV_HISTFILE,
-    history::{HistoryRecord, HistoryRegistry, history_helper},
+    history::{HistoryRecord, HistoryRegistry, storage},
 };
 
 pub fn load_history(path: &str, his_reg: &mut HistoryRegistry) -> io::Result<()> {
@@ -39,7 +39,7 @@ pub fn save_history(path: &str, his_reg: &HistoryRegistry, append: bool) -> io::
         file.read_to_string(&mut content).unwrap();
         let lines: Vec<&str> = content.lines().collect();
         let file_cursor = if append {
-            history_helper::find_file_cursor(&history, &lines)
+            storage::find_file_cursor(&history, &lines)
         } else {
             0
         };

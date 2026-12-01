@@ -1,7 +1,7 @@
 use std::io;
 
 use crate::{
-    jobs::{Job, JobRegistry, JobStatus, job_helper},
+    jobs::{Job, JobRegistry, JobStatus, display},
     utils::writer::{self, OutputRedirect},
 };
 
@@ -35,7 +35,7 @@ pub fn write_done_jobs(reg: &mut JobRegistry) -> io::Result<()> {
     let mut out = OutputRedirect::default();
     reg.update_statuses();
     let done_jobs = reg.get_done();
-    job_helper::write_job_table(&done_jobs, &mut out)?;
+    display::write_job_table(&done_jobs, &mut out)?;
     reg.clear_jobs();
     Ok(())
 }

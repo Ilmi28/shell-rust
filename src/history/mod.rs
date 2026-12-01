@@ -1,4 +1,4 @@
-pub mod history_helper;
+pub mod storage;
 
 #[derive(Default)]
 pub struct HistoryRegistry {
@@ -36,6 +36,6 @@ impl HistoryRegistry {
 
 impl Drop for HistoryRegistry {
     fn drop(&mut self) {
-        let _ = history_helper::save_history_env(self);
+        let _ = storage::save_history_env(self);
     }
 }

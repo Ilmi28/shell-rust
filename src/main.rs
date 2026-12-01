@@ -2,13 +2,14 @@ use codecrafters_shell::{
     CommandRegistry,
     commands::ShellContext,
     completion::CompletionRegistry,
-    history::{HistoryRegistry, history_helper},
-    jobs::{JobRegistry, job_helper},
+    history::{HistoryRegistry, storage},
+    jobs::{JobRegistry, display},
     terminal::{pipeline, reader, termios},
     utils::{
         file, parser,
         writer::{self},
     },
+    variables::VariableRegistry,
 };
 use std::io::{self};
 
@@ -16,11 +17,12 @@ fn main() -> io::Result<()> {
     let command_registry = CommandRegistry::new();
     let mut completion_registry = CompletionRegistry::default();
     let mut job_registry = JobRegistry::default();
+    let mut var_registry = VariableRegistry::default();
     let mut history = HistoryRegistry::default();
-    history_helper::load_history_env(&mut history)?;
+    storage::load_history_env(&mut history)?;
     let _terminal = termios::RawTerminal::enable_raw_mode();
     loop {
-        job_helper::write_done_jobs(&mut job_registry)?;
+        display::write_done_jobs(&mut job_registry)?;
         let input = reader::read_input(&completion_registry, &command_registry, &mut history)?;
 
         if input.is_empty() {
@@ -39,6 +41,7 @@ fn main() -> io::Result<()> {
             jobs: &mut job_registry,
             history: &mut history,
             out: &mut output_redirect,
+            variables: &mut var_registry,
             exit: false,
         };
 

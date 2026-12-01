@@ -1,4 +1,4 @@
-use crate::{commands::Command, history::history_helper, utils::writer};
+use crate::{commands::Command, history::storage, utils::writer};
 
 pub struct HistoryCommand;
 
@@ -8,21 +8,21 @@ impl Command for HistoryCommand {
         match arg {
             Some("-r") => {
                 if let Some(path) = args.get(1) {
-                    history_helper::load_history(path, ctx.history)?;
+                    storage::load_history(path, ctx.history)?;
                 } else {
                     writer::write_stderr("usage: history -r [path]\n", ctx.out)?;
                 }
             }
             Some("-w") => {
                 if let Some(path) = args.get(1) {
-                    history_helper::save_history(path, ctx.history, false)?;
+                    storage::save_history(path, ctx.history, false)?;
                 } else {
                     writer::write_stderr("usage: history -w [path]\n", ctx.out)?;
                 }
             }
             Some("-a") => {
                 if let Some(path) = args.get(1) {
-                    history_helper::save_history(path, ctx.history, true)?;
+                    storage::save_history(path, ctx.history, true)?;
                 } else {
                     writer::write_stderr("usage: history -a [path]\n", ctx.out)?;
                 }

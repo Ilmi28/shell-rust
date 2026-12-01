@@ -1,6 +1,6 @@
 use std::{fmt::Display, process::Child};
 
-pub mod job_helper;
+pub mod display;
 
 #[derive(PartialEq)]
 pub enum JobStatus {
