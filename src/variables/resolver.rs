@@ -10,10 +10,11 @@ pub fn validate_key(key: &str) -> bool {
     true
 }
 
-pub fn resolve_variables_args(args: &mut [String], var_reg: &VariableRegistry) {
-    for arg in args {
+pub fn resolve_variables_args(args: &mut Vec<String>, var_reg: &VariableRegistry) {
+    for arg in args.iter_mut() {
         resolve_arg(arg, var_reg);
     }
+    args.retain(|a| !a.is_empty())
 }
 
 fn resolve_arg(arg: &mut String, var_reg: &VariableRegistry) {
