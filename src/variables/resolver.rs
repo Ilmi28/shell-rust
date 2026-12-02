@@ -17,17 +17,34 @@ pub fn resolve_variables_args(args: &mut [String], var_reg: &VariableRegistry) {
 }
 
 fn resolve_arg(arg: &mut String, var_reg: &VariableRegistry) {
-    let mut start_index = None;
-    for (i, chr) in arg.chars().enumerate() {
-        if chr == '$' && i < arg.len() - 1 {
-            start_index = Some(i);
+    let mut out = String::with_capacity(arg.len());
+    let mut chars = arg.char_indices().peekable();
+    let mut last_copied = 0;
+    while let Some((i, chr)) = chars.next() {
+        if chr != '$' {
+            continue;
+        }
+        if let Some(&(_, '{')) = chars.peek() {
+            chars.next();
+            let name_start = i + 2;
+            if let Some((end, _)) = chars.find(|&(_, c)| c == '}') {
+                out.push_str(&arg[last_copied..i]);
+                if let Some(value) = var_reg.get(&arg[name_start..end]) {
+                    out.push_str(&value);
+                }
+                last_copied = end + 1;
+            }
+        } else if i + 1 < arg.len() {
+            out.push_str(&arg[last_copied..i]);
+            if let Some(value) = var_reg.get(&arg[i + 1..]) {
+                out.push_str(&value);
+            }
+            last_copied = arg.len();
+            break;
         }
     }
-    if let Some(start) = start_index {
-        if let Some(value) = var_reg.get(&arg[start + 1..]) {
-            arg.replace_range(start.., &value);
-        } else {
-            arg.replace_range(start.., "");
-        }
+    if last_copied > 0 {
+        out.push_str(&arg[last_copied..]);
+        *arg = out;
     }
 }
