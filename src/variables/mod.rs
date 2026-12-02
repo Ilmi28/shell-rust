@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-pub mod helper;
+pub mod resolver;
 
 #[derive(Default)]
 pub struct VariableRegistry {
@@ -12,7 +12,7 @@ impl VariableRegistry {
         self.variables.insert(key, value);
     }
 
-    pub fn get(&self, key: &str) -> Option<&str> {
-        self.variables.get(key).map(|s| s.as_str())
+    pub fn get(&self, key: &str) -> Option<String> {
+        self.variables.get(key).map(|s| s.to_string())
     }
 }

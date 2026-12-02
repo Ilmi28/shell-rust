@@ -1,6 +1,6 @@
 use crate::commands::Command;
 use crate::utils::writer;
-use crate::variables::helper;
+use crate::variables::resolver;
 
 pub struct DeclareCommand;
 
@@ -23,7 +23,7 @@ impl Command for DeclareCommand {
                 let parsed: Vec<&str> = arg.split("=").collect();
                 if parsed.len() >= 2 {
                     let key = parsed.first().unwrap();
-                    if helper::validate_key(key) {
+                    if resolver::validate_key(key) {
                         let value = parsed[1..].join("=");
                         ctx.variables.add(key.to_string(), value);
                     } else {

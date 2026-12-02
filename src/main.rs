@@ -9,7 +9,7 @@ use codecrafters_shell::{
         file, parser,
         writer::{self},
     },
-    variables::VariableRegistry,
+    variables::{self, VariableRegistry},
 };
 use std::io::{self};
 
@@ -33,6 +33,7 @@ fn main() -> io::Result<()> {
         history.add(&input);
 
         let (command, mut args) = parser::parse_command(&input);
+        variables::resolver::resolve_variables_args(&mut args, &var_registry);
         let mut output_redirect = parser::parse_output_redirect(&mut args)?;
 
         let mut ctx = ShellContext {
